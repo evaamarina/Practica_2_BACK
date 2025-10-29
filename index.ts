@@ -117,6 +117,7 @@ app.post("/ld", (req, res) => {
 });
 
 
+
 //PUT --> actualizar 
 app.put("/ld/:id", (req, res) => {
   try {
@@ -125,6 +126,23 @@ app.put("/ld/:id", (req, res) => {
 
     if (!existe) {
       return res.status(404).json({ message: "LD no encontrado" }); // si no existe devolvemos error
+    }
+
+    const newFIlName = req.body.filmName;
+    const newRotationType = req.body.rotationType;
+    const newRegion = req.body.region;
+    const newLengthMinutes = req.body.lengthMinutes;
+    const newVIdeoFormat = req.body.videoFormat;
+
+    // comprobación básica de tipos (permitimos campos opcionales)
+    if (
+      (newFIlName && typeof newFIlName !== "string") ||
+      (newRotationType && typeof newRotationType !== "string") ||
+      (newRegion && typeof newRegion !== "string") ||
+      (newLengthMinutes && typeof newLengthMinutes !== "number") ||
+      (newVIdeoFormat && typeof newVIdeoFormat !== "string")
+    ) {
+      return res.status(400).json({ message: "Datos inválidos en la solicitud" });
     }
 
     ld = ld.map((elem) => // recorremos array
