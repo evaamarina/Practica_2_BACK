@@ -95,12 +95,14 @@ app.post("/ld", (req, res) => {
     
     if (
       newFIlName &&
+      newRegion &&
       newRotationType &&
-      typeof newFIlName === "string" &&
-      typeof newRotationType === "string" &&
-      typeof newRegion === "string" &&
-      typeof newLengthMinutes === "number" &&
-      typeof newVIdeoFormat === "string"
+      newVIdeoFormat &&
+      newLengthMinutes &&
+      (newRotationType === "CAV" || newRotationType === "CLV") &&  // comprobamos con ||
+      (newVIdeoFormat === "NTSC" || newVIdeoFormat === "PAL") &&   
+      newRegion.trim() !== "" &&
+      newLengthMinutes > 0
     ) {
       ld.push(newLD);
       res.status(201).json(newLD);
@@ -109,14 +111,12 @@ app.post("/ld", (req, res) => {
     }
 
   } catch (error) {
-    console.error("Error en POST /ld:", error); // mostramos el error en consola
+    console.error("Error en POST /ld:", error);
     res.status(500).json({ 
         message: "Error interno del servidor" 
-    }); // error interno general
+    });
   }
 });
-
-
 
 //PUT --> actualizar 
 app.put("/ld/:id", (req, res) => {
@@ -133,14 +133,12 @@ app.put("/ld/:id", (req, res) => {
     const newRegion = req.body.region;
     const newLengthMinutes = req.body.lengthMinutes;
     const newVIdeoFormat = req.body.videoFormat;
-
-    // comprobación básica de tipos (permitimos campos opcionales)
     if (
       (newFIlName && typeof newFIlName !== "string") ||
-      (newRotationType && typeof newRotationType !== "string") ||
-      (newRegion && typeof newRegion !== "string") ||
-      (newLengthMinutes && typeof newLengthMinutes !== "number") ||
-      (newVIdeoFormat && typeof newVIdeoFormat !== "string")
+      (newRotationType && newRotationType !== "CAV" && newRotationType !== "CLV") || 
+      (newRegion && (typeof newRegion !== "string" || newRegion.trim() === "")) ||
+      (newLengthMinutes && (typeof newLengthMinutes !== "number" || newLengthMinutes <= 0)) ||
+      (newVIdeoFormat && newVIdeoFormat !== "NTSC" && newVIdeoFormat !== "PAL") 
     ) {
       return res.status(400).json({ message: "Datos inválidos en la solicitud" });
     }
@@ -153,12 +151,15 @@ app.put("/ld/:id", (req, res) => {
     res.status(200).json(actualizado); // lo devolvemos actualizado
 
   } catch (error) {
-    console.error("Error en PUT /ld/:id:", error); // mostramos el error en consola
+    console.error("Error en PUT /ld/:id:", error);
     res.status(500).json({
          message: "Error interno del servidor" 
-    }); // error general
+    });
   }
 });
+
+
+
 
 
 // DELETE --> borrar
